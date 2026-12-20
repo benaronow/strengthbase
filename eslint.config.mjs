@@ -15,4 +15,9 @@ export default [
   pluginReact.configs.flat.recommended,
   pluginReact.configs.flat["jsx-runtime"],
   reactHooks.configs["recommended-latest"],
+  // Auth0 Actions are CommonJS scripts that run on Auth0's Node runtime.
+  {
+    files: ["auth0/actions/**/*.js"],
+    languageOptions: { sourceType: "commonjs", globals: globals.node },
+  },
 ];

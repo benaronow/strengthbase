@@ -12,11 +12,19 @@ export const Welcome = () => {
 
   useEffect(() => {
     if (!error) return;
-    const canceled =
-      error instanceof WebAuthError &&
-      error.type === WebAuthErrorCodes.USER_CANCELLED;
+    const webAuthError = error instanceof WebAuthError ? error : undefined;
+    if (webAuthError?.type === WebAuthErrorCodes.USER_CANCELLED) {
+      showSnackbar("Sign-in canceled.", "error");
+      return;
+    }
+    // An Auth0 Action that denies the login (e.g. an email already used by
+    // another account) arrives as access_denied with a user-facing message.
+    const deniedMessage =
+      webAuthError?.type === WebAuthErrorCodes.ACCESS_DENIED
+        ? webAuthError.message.trim()
+        : "";
     showSnackbar(
-      canceled ? "Sign-in canceled." : "Couldn't sign you in. Please try again.",
+      deniedMessage || "Couldn't sign you in. Please try again.",
       "error",
     );
   }, [error, showSnackbar]);
