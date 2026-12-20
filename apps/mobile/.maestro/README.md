@@ -53,6 +53,26 @@ If the API uses the mkcert self-signed cert, trust it in the booted simulator:
 xcrun simctl keychain booted add-root-cert <path-to-mkcert-rootCA.pem>
 ```
 
+#### If the local build fails: build the simulator app on EAS
+
+`expo run:ios` needs a local Xcode that the project's Expo SDK supports (and the
+Simulator app). When it doesn't have one, build the app in the cloud instead with
+the `development-simulator` profile in `eas.json`, a Debug simulator build that
+loads its JavaScript from Metro:
+
+```
+cd apps/mobile
+npx eas build --platform ios --profile development-simulator
+# download the .tar.gz the build prints, then:
+tar -xzf <download>.tar.gz
+xcrun simctl install booted Strengthbase.app
+yarn workspace @strengthbase/mobile start:e2e   # Metro in E2E mode
+```
+
+The app's JavaScript (E2E mode, API URL, test login) comes from Metro and
+`.env.local` as usual; the profile's `env` only feeds the native config. Rebuild
+only when native dependencies or `app.config.ts` change.
+
 ### 5. First login to onboard the test user
 Only needed for the **prod-DB** path (`yarn api:start:local`) — the in-memory
 path (`yarn api:start:e2e`, see Running) seeds this user automatically. Launch
