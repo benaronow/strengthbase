@@ -1,6 +1,31 @@
 import type { FastifyReply } from "fastify";
 import UserModel from "@strengthbase/shared/models/user";
-import type { User } from "@strengthbase/shared";
+import type {
+  User,
+  UserConflictField,
+  UserConflictResponse,
+} from "@strengthbase/shared";
+
+const CONFLICT_MESSAGES: Record<UserConflictField, string> = {
+  email: "A user with this email already exists.",
+  username: "A user with this username already exists.",
+};
+
+const sendConflict = (reply: FastifyReply, field: UserConflictField) =>
+  reply.code(409).send({
+    error: CONFLICT_MESSAGES[field],
+    field,
+  } satisfies UserConflictResponse);
+
+// Maps a MongoDB duplicate-key error (E11000) on a user-facing unique field to
+// that field; anything else (including auth0Id) returns undefined.
+const duplicateKeyField = (error: unknown): UserConflictField | undefined => {
+  const e = error as { code?: number; keyPattern?: Record<string, unknown> };
+  if (e?.code !== 11000 || !e.keyPattern) return undefined;
+  if ("email" in e.keyPattern) return "email";
+  if ("username" in e.keyPattern) return "username";
+  return undefined;
+};
 
 export const createUser = async ({
   reply,
@@ -36,19 +61,21 @@ export const createUser = async ({
       return reply.code(400).send({ error: "User already exists" });
 
     // The DB is the source of truth for usernames/emails — reject taken
-    // ones with a friendly 409 instead of a duplicate-key 500.
-    if (await UserModel.exists({ username: trimmedUsername }))
-      return reply
-        .code(409)
-        .send({ error: "A user with this username already exists." });
+    // ones with a friendly 409 (naming the field) instead of a duplicate-key
+    // 500. Email is checked first: it can't be edited on the client, so it's
+    // the more fundamental conflict to report.
     if (await UserModel.exists({ email: incoming.email }))
-      return reply
-        .code(409)
-        .send({ error: "A user with this email already exists." });
+      return sendConflict(reply, "email");
+    if (await UserModel.exists({ username: trimmedUsername }))
+      return sendConflict(reply, "username");
 
     const newUser = await UserModel.create(incoming);
     return newUser;
   } catch (error) {
+    // A concurrent signup can slip past the checks above and hit the unique
+    // index instead; report it the same way.
+    const field = duplicateKeyField(error);
+    if (field) return sendConflict(reply, field);
     console.error("Failed to create user:", error);
     return reply.code(500).send({ error: "Failed to create user" });
   }

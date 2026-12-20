@@ -88,6 +88,14 @@ export interface Timer {
 
 export type RenameScope = "list" | "current" | "all";
 
+// Body of a 409 from user creation: which unique field collided, so the client
+// can show a specific message instead of a generic failure.
+export type UserConflictField = "username" | "email";
+export interface UserConflictResponse {
+  error: string;
+  field: UserConflictField;
+}
+
 export interface User {
   _id?: string;
   email: string;

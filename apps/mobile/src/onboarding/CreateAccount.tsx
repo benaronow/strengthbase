@@ -5,9 +5,14 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { isAxiosError } from "axios";
 import { useAuth0 } from "react-native-auth0";
 import { useAuth0Profile, useCreateUser } from "@strengthbase/api-client";
-import type { TimerSettings } from "@strengthbase/shared";
+import type {
+  TimerSettings,
+  UserConflictField,
+  UserConflictResponse,
+} from "@strengthbase/shared";
 import {
   ActivityIndicator,
   Button,
@@ -31,6 +36,14 @@ const DEFAULT_TIMER_SETTINGS: TimerSettings = {
   alarm: "alarm_1",
 };
 
+// Which unique field a failed create collided on, if the API said so.
+const conflictField = (e: unknown): UserConflictField | undefined => {
+  if (!isAxiosError<UserConflictResponse>(e) || e.response?.status !== 409)
+    return undefined;
+  const field = e.response.data?.field;
+  return field === "email" || field === "username" ? field : undefined;
+};
+
 export const CreateAccount = () => {
   const { user } = useAuth0();
   const { colors } = useTheme();
@@ -49,6 +62,13 @@ export const CreateAccount = () => {
   const email = user?.email ?? "";
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+
+  const onUsernameChange = useCallback((value: string) => {
+    setUsername(value);
+    setUsernameError("");
+  }, []);
 
   useEffect(() => {
     if (isNonConnectionUser && profile?.username) setUsername(profile.username);
@@ -62,6 +82,8 @@ export const CreateAccount = () => {
 
   const handleCreate = useCallback(async () => {
     if (!user?.sub) return;
+    setEmailError("");
+    setUsernameError("");
     try {
       await createUser({
         auth0Id: user.sub,
@@ -70,10 +92,35 @@ export const CreateAccount = () => {
         fullName: fullName.trim(),
         timer: { settings: DEFAULT_TIMER_SETTINGS },
       });
-    } catch {
-      showSnackbar("Failed to create account.", "error");
+    } catch (e) {
+      const field = conflictField(e);
+      if (field === "email") {
+        // Email comes from the sign-in provider and can't be edited here, so
+        // point the user back to the account they already have.
+        setEmailError(
+          "An account with this email already exists. Log out and sign in the way you did originally.",
+        );
+      } else if (field === "username") {
+        // Database-connection users' usernames are fixed at Auth0 signup and
+        // the field is locked, so they can't just pick another one here.
+        setUsernameError(
+          isNonConnectionUser
+            ? "That username is already taken. Log out and sign up again with a different username."
+            : "That username is already taken. Try another one.",
+        );
+      } else {
+        showSnackbar("Failed to create account.", "error");
+      }
     }
-  }, [user?.sub, email, username, fullName, createUser, showSnackbar]);
+  }, [
+    user?.sub,
+    email,
+    username,
+    fullName,
+    createUser,
+    showSnackbar,
+    isNonConnectionUser,
+  ]);
 
   return (
     <ScrollView
@@ -105,6 +152,7 @@ export const CreateAccount = () => {
             <AppTextInput
               label="Email"
               value={email}
+              error={emailError}
               disabled
               theme={{
                 colors: {
@@ -116,7 +164,8 @@ export const CreateAccount = () => {
             <AppTextInput
               label="Username"
               value={username}
-              onChangeText={setUsername}
+              error={usernameError}
+              onChangeText={onUsernameChange}
               autoCapitalize="none"
               autoCorrect={false}
               disabled={isNonConnectionUser}
