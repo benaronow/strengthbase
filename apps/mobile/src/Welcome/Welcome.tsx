@@ -6,6 +6,14 @@ import { env } from "../config/env";
 import { useSnackbar } from "../providers/SnackbarProvider";
 import { FONT, RADIUS, SPACING } from "../theme";
 
+// On iOS the SDK wraps the Action's message in its own text, ending with
+// "CAUSE: <message>". Keep just the message.
+const actionMessage = (raw: string): string => {
+  const marker = "CAUSE:";
+  const i = raw.lastIndexOf(marker);
+  return (i >= 0 ? raw.slice(i + marker.length) : raw).trim();
+};
+
 export const Welcome = () => {
   const { authorize, loginWithPasswordRealm, isLoading, error } = useAuth0();
   const { showSnackbar } = useSnackbar();
@@ -21,7 +29,7 @@ export const Welcome = () => {
     // another account) arrives as access_denied with a user-facing message.
     const deniedMessage =
       webAuthError?.type === WebAuthErrorCodes.ACCESS_DENIED
-        ? webAuthError.message.trim()
+        ? actionMessage(webAuthError.message)
         : "";
     showSnackbar(
       deniedMessage || "Couldn't sign you in. Please try again.",
