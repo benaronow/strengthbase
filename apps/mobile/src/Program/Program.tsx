@@ -5,12 +5,43 @@ import {
   useMe,
 } from "@strengthbase/api-client";
 import { RouteProp, useRoute } from "@react-navigation/native";
+import { Program as ProgramModel } from "@strengthbase/shared";
 import { LogoSpinner } from "../components/LogoSpinner";
 import type { TabParamList } from "../RootNavigator/types";
 import { ProgramNavigator } from "./ProgramNavigator/ProgramNavigator";
 import { emptyProgram } from "./emptyProgram";
 import { TemplateProvider } from "./TemplateProvider";
 import { templateFromProgram } from "./templateFromProgram";
+
+// When a program has no primary gym yet, default it (and the editing
+// rotation's sessions and exercises) to the user's first saved gym. Applied
+// when the template is built, so the default is part of the editor's baseline
+// and doesn't count as an unsaved change.
+const withDefaultGym = (
+  program: ProgramModel,
+  gyms: string[] | undefined,
+  rotationIdx: number,
+): ProgramModel => {
+  const gym = gyms?.[0];
+  if (program.primaryGym !== undefined || !gym) return program;
+
+  return {
+    ...program,
+    primaryGym: gym,
+    rotations: program.rotations.map((rotation, rIdx) =>
+      rIdx === rotationIdx
+        ? rotation.map((session) => ({
+            ...session,
+            gym,
+            exercises: session.exercises.map((exercise) => ({
+              ...exercise,
+              gym,
+            })),
+          }))
+        : rotation,
+    ),
+  };
+};
 
 export const Program = () => {
   const { params } = useRoute<RouteProp<TabParamList, "Program">>();
@@ -34,14 +65,18 @@ export const Program = () => {
     return <LogoSpinner />;
   }
 
-  const initialTemplate = editingActiveProgram
-    ? curProgram!
-    : duplicateFromId
-      ? templateFromProgram(sourceProgram!, completedExercises!)
-      : emptyProgram(curUser.options.defaultUnit);
   const initialRotationIdx = editingActiveProgram
     ? (curProgram!.curRotationIdx ?? 0)
     : 0;
+  const initialTemplate = withDefaultGym(
+    editingActiveProgram
+      ? curProgram!
+      : duplicateFromId
+        ? templateFromProgram(sourceProgram!, completedExercises!)
+        : emptyProgram(curUser.options.defaultUnit),
+    curUser.options.gyms,
+    initialRotationIdx,
+  );
 
   return (
     <TemplateProvider
