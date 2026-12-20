@@ -5,7 +5,7 @@ import {
   useAddGym,
 } from "@strengthbase/api-client";
 import { Session, getNewSetsFromLatest } from "@strengthbase/shared";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { View } from "react-native";
 import { SearchableSelect } from "../../../components/SearchableSelect";
 import { AddRow } from "../../../components/AddRow";
@@ -32,37 +32,6 @@ export const EditRotation = () => {
   >(undefined);
 
   const rotation = templateProgram.rotations[editingRotationIdx];
-
-  // Seed the primary gym (and propagate it to the editing rotation's sessions +
-  // exercises) from the user's first saved gym when none is set yet.
-  useEffect(() => {
-    if (
-      templateProgram.primaryGym === undefined &&
-      curUser?.options?.gyms?.length
-    ) {
-      setTemplateProgram({
-        ...templateProgram,
-        primaryGym: curUser.options.gyms[0],
-        rotations: templateProgram.rotations.map((w, wIdx) =>
-          wIdx === editingRotationIdx
-            ? w.map((session) => ({
-                ...session,
-                gym: curUser.options.gyms[0],
-                exercises: session.exercises.map((exercise) => ({
-                  ...exercise,
-                  gym: curUser.options.gyms[0],
-                })),
-              }))
-            : w,
-        ),
-      });
-    }
-  }, [
-    templateProgram,
-    curUser?.options?.gyms,
-    editingRotationIdx,
-    setTemplateProgram,
-  ]);
 
   const setPrimaryGym = (gym: string) => {
     const curRotationIdx = curProgram?.curRotationIdx ?? 0;

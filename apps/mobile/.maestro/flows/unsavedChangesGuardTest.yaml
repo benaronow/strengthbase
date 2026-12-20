@@ -1,0 +1,75 @@
+appId: app.strengthbase.client
+# Unsaved-changes leave guard on the Program tab, for a user who HAS saved gyms
+# but no current program (the case the clean-baseline programCreationTest
+# can't reach, since its user has no gyms):
+#   - opening the empty Create Program editor and leaving right away must NOT
+#     warn (the primary gym default is part of the baseline, not an edit)
+#   - an actual edit still warns, and Discard leaves
+#
+# Seeds the "options" fixture (gyms + a current program), quits that program,
+# then exercises the empty editor. Wipes the user after:
+#   maestro test ... -e INTERNAL_SECRET=...
+env:
+  API_URL: https://localhost:4000
+  SEED_VARIANT: options
+onFlowStart:
+  - runScript: ../scripts/seed.js
+onFlowComplete:
+  - runScript: ../scripts/reset.js
+---
+- clearKeychain
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/login.yaml
+
+# Quit the seeded program so the user has gyms but no current program.
+- tapOn: "Program"
+- extendedWaitUntil:
+    visible:
+      text: "Edit Program"
+    timeout: 5000
+- tapOn:
+    id: "program-quit-fab"
+- extendedWaitUntil:
+    visible:
+      text: "Quit Program"
+    timeout: 5000
+- tapOn: "Confirm"
+- extendedWaitUntil:
+    visible:
+      text: "Create program"
+    timeout: 10000
+
+# ============================ Untouched empty program ============================
+- tapOn: "Program"
+- extendedWaitUntil:
+    visible:
+      text: "Create Program"
+    timeout: 5000
+- tapOn: "Progress"
+- assertNotVisible: "Unsaved Changes"
+- extendedWaitUntil:
+    visible:
+      text: "View programs"
+    timeout: 5000
+
+# ============================ Edited program still warns ============================
+- tapOn: "Program"
+- extendedWaitUntil:
+    visible:
+      text: "Create Program"
+    timeout: 5000
+- tapOn:
+    id: "program-name-input"
+- inputText: "e2e unsaved"
+- tapOn: "Program Details"
+- tapOn: "Progress"
+- extendedWaitUntil:
+    visible:
+      text: "Unsaved Changes"
+    timeout: 5000
+- tapOn: "Discard"
+- extendedWaitUntil:
+    visible:
+      text: "View programs"
+    timeout: 5000
