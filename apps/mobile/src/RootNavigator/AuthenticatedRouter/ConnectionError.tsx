@@ -41,16 +41,22 @@ export const ConnectionError = ({
             Try again
           </Button>
         ) : null}
-        {onLogout ? (
+        {onLogout && onRetry ? (
+          // Secondary action: same plain red text button as the Log out on
+          // Create Account / Verify Email.
+          <Button mode="text" textColor={colors.error} onPress={onLogout}>
+            Log out
+          </Button>
+        ) : onLogout ? (
+          // Only action: styled like the Welcome screen's Sign in button.
           <Button
-            mode={onRetry ? "text" : "contained"}
+            mode="contained"
             onPress={onLogout}
-            textColor={onRetry ? colors.error : undefined}
             style={{ minWidth: 180, borderRadius: RADIUS.md }}
             contentStyle={{ paddingVertical: SPACING.xs }}
             labelStyle={{ fontSize: FONT.base, fontWeight: "600" }}
           >
-            {onRetry ? "Log out" : "Back to sign in"}
+            Back to sign in
           </Button>
         ) : null}
       </View>
