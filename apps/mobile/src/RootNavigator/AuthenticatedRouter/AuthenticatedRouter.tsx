@@ -74,6 +74,7 @@ export const AuthenticatedRouter = () => {
   if (!tokenVerified && !profile && httpStatus(profileError) === 404)
     return (
       <ConnectionError
+        title="Account not found"
         message="This account no longer exists. Please sign in again."
         onLogout={logout}
       />
