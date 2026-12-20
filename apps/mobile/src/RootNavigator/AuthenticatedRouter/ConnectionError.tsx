@@ -1,8 +1,22 @@
 import { View } from "react-native";
 import { Button, Text, useTheme } from "react-native-paper";
-import { FONT, RADIUS, SPACING } from "../../theme";
+import { SPACING } from "../../theme";
 
-export const ConnectionError = ({ onRetry }: { onRetry: () => void }) => {
+interface Props {
+  title?: string;
+  message?: string;
+  onRetry?: () => void;
+  onLogout?: () => void;
+}
+
+// Full-screen error state for the signed-in shell. Always offers a way out so
+// a bad session can never trap the user.
+export const ConnectionError = ({
+  title = "Something went wrong",
+  message = "Please try again.",
+  onRetry,
+  onLogout,
+}: Props) => {
   const { colors } = useTheme();
 
   return (
@@ -16,18 +30,32 @@ export const ConnectionError = ({ onRetry }: { onRetry: () => void }) => {
         backgroundColor: colors.background,
       }}
     >
-      <Text style={{ fontSize: FONT.lg, textAlign: "center" }}>
-        Something went wrong. Please try again.
+      <Text style={{ fontSize: 28, fontWeight: "700", textAlign: "center" }}>
+        {title}
       </Text>
-      <Button
-        mode="contained"
-        onPress={onRetry}
-        style={{ minWidth: 180, borderRadius: RADIUS.md }}
-        contentStyle={{ paddingVertical: SPACING.xs }}
-        labelStyle={{ fontSize: FONT.base, fontWeight: "600" }}
-      >
-        Try again
-      </Button>
+      <Text style={{ textAlign: "center", color: colors.onSurfaceDisabled }}>
+        {message}
+      </Text>
+      {onRetry ? (
+        <Button mode="contained" onPress={onRetry}>
+          Try again
+        </Button>
+      ) : null}
+      {onLogout && onRetry ? (
+        <Button
+          mode="text"
+          textColor={colors.error}
+          onPress={onLogout}
+          compact
+          labelStyle={{ marginVertical: 0 }}
+        >
+          Log out
+        </Button>
+      ) : onLogout ? (
+        <Button mode="contained" onPress={onLogout}>
+          Back to sign in
+        </Button>
+      ) : null}
     </View>
   );
 };

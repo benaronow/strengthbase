@@ -6,17 +6,33 @@ import { env } from "../config/env";
 import { useSnackbar } from "../providers/SnackbarProvider";
 import { FONT, RADIUS, SPACING } from "../theme";
 
+// On iOS the SDK wraps the Action's message in its own text, ending with
+// "CAUSE: <message>". Keep just the message.
+const actionMessage = (raw: string): string => {
+  const marker = "CAUSE:";
+  const i = raw.lastIndexOf(marker);
+  return (i >= 0 ? raw.slice(i + marker.length) : raw).trim();
+};
+
 export const Welcome = () => {
   const { authorize, loginWithPasswordRealm, isLoading, error } = useAuth0();
   const { showSnackbar } = useSnackbar();
 
   useEffect(() => {
     if (!error) return;
-    const canceled =
-      error instanceof WebAuthError &&
-      error.type === WebAuthErrorCodes.USER_CANCELLED;
+    const webAuthError = error instanceof WebAuthError ? error : undefined;
+    if (webAuthError?.type === WebAuthErrorCodes.USER_CANCELLED) {
+      showSnackbar("Sign-in canceled.", "error");
+      return;
+    }
+    // An Auth0 Action that denies the login (e.g. an email already used by
+    // another account) arrives as access_denied with a user-facing message.
+    const deniedMessage =
+      webAuthError?.type === WebAuthErrorCodes.ACCESS_DENIED
+        ? actionMessage(webAuthError.message)
+        : "";
     showSnackbar(
-      canceled ? "Sign-in canceled." : "Couldn't sign you in. Please try again.",
+      deniedMessage || "Couldn't sign you in. Please try again.",
       "error",
     );
   }, [error, showSnackbar]);
