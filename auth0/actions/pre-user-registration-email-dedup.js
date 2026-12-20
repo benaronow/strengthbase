@@ -14,6 +14,10 @@
  * This file is the source of truth: paste it into the Auth0 editor and Deploy.
  */
 
+// Caught values are untyped; normalize to a string for logging.
+const errorMessage = (/** @type {unknown} */ err) =>
+  err instanceof Error ? err.message : String(err);
+
 const PROVIDER_NAMES = {
   "google-oauth2": "Google",
   apple: "Apple",
@@ -56,7 +60,7 @@ exports.onExecutePreUserRegistration = async (event, api) => {
         grant_type: "client_credentials",
       }),
     });
-    const { access_token, error_description } = await tokenRes.json();
+    const { access_token, error_description } = /** @type {any} */ (await tokenRes.json());
     if (!access_token)
       throw new Error(`management token: ${tokenRes.status} ${error_description ?? ""}`);
 
@@ -64,7 +68,7 @@ exports.onExecutePreUserRegistration = async (event, api) => {
       `https://${TENANT_DOMAIN}/api/v2/users-by-email?email=${encodeURIComponent(email)}`,
       { headers: { Authorization: `Bearer ${access_token}` } },
     );
-    const users = await searchRes.json();
+    const users = /** @type {any} */ (await searchRes.json());
     // On a non-2xx, users-by-email returns an error object, not an array.
     if (!Array.isArray(users))
       throw new Error(`users-by-email: ${searchRes.status} ${users?.message ?? ""}`);
@@ -72,7 +76,7 @@ exports.onExecutePreUserRegistration = async (event, api) => {
   } catch (err) {
     // Fail open: the API rejects a duplicate email at account creation anyway,
     // so an Auth0 outage shouldn't block every signup. Logged for visibility.
-    console.log("email-dedup: lookup failed; allowing signup unchecked:", err.message);
+    console.log("email-dedup: lookup failed; allowing signup unchecked:", errorMessage(err));
     return;
   }
 

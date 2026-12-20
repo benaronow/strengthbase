@@ -22,6 +22,10 @@
  * the Auth0 editor and Deploy.
  */
 
+// Caught values are untyped; normalize to a string for logging.
+const errorMessage = (/** @type {unknown} */ err) =>
+  err instanceof Error ? err.message : String(err);
+
 const PROVIDER_NAMES = {
   "google-oauth2": "Google",
   apple: "Apple",
@@ -69,7 +73,7 @@ exports.onExecutePostLogin = async (event, api) => {
         grant_type: "client_credentials",
       }),
     });
-    const { access_token, error_description } = await tokenRes.json();
+    const { access_token, error_description } = /** @type {any} */ (await tokenRes.json());
     if (!access_token)
       throw new Error(`management token: ${tokenRes.status} ${error_description ?? ""}`);
     token = access_token;
@@ -78,14 +82,14 @@ exports.onExecutePostLogin = async (event, api) => {
       `${base}/users-by-email?email=${encodeURIComponent(email)}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
-    const users = await searchRes.json();
+    const users = /** @type {any} */ (await searchRes.json());
     if (!Array.isArray(users))
       throw new Error(`users-by-email: ${searchRes.status} ${users?.message ?? ""}`);
     others = users.filter((u) => u.user_id !== event.user.user_id);
   } catch (err) {
     // Fail open: the API still rejects a duplicate email at account creation,
     // so an Auth0 outage shouldn't block every new social sign-in.
-    console.log("social-email-dedup: lookup failed; allowing login unchecked:", err.message);
+    console.log("social-email-dedup: lookup failed; allowing login unchecked:", errorMessage(err));
     return;
   }
 
@@ -100,7 +104,7 @@ exports.onExecutePostLogin = async (event, api) => {
     );
     if (!delRes.ok) console.log("social-email-dedup: delete returned", delRes.status);
   } catch (err) {
-    console.log("social-email-dedup: delete failed:", err.message);
+    console.log("social-email-dedup: delete failed:", errorMessage(err));
   }
 
   const via = describeProviders(others);
