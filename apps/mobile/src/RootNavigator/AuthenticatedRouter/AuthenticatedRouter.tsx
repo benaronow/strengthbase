@@ -21,8 +21,12 @@ import { CreateAccount } from "../../onboarding/CreateAccount";
 import { TabNavigator } from "../TabNavigator";
 import type { RootStackParamList } from "../types";
 import { ProgressViewToggle } from "./ProgressViewToggle";
+import { useLogout } from "./useLogout";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const httpStatus = (error: unknown): number | undefined =>
+  (error as { response?: { status?: number } } | undefined)?.response?.status;
 
 const tabTitle = (route: RouteProp<RootStackParamList, "Tabs">): string => {
   switch (getFocusedRouteNameFromRoute(route) ?? "Dashboard") {
@@ -41,9 +45,14 @@ export const AuthenticatedRouter = () => {
   const { colors } = useTheme();
   const { scheme } = useThemePreference();
 
+  const logout = useLogout();
+
   const tokenVerified = user?.email_verified === true;
-  const { data: profile, refresh: refreshProfile } =
-    useAuth0Profile(!tokenVerified);
+  const {
+    data: profile,
+    error: profileError,
+    refresh: refreshProfile,
+  } = useAuth0Profile(!tokenVerified);
   const emailVerified = tokenVerified || !!profile?.emailVerified;
 
   const {
@@ -56,9 +65,23 @@ export const AuthenticatedRouter = () => {
   const { data: timerEndData } = useTimerEnd();
   const timerRunning = !!timerEndData?.timerEnd;
 
-  const status = (userError as { response?: { status?: number } } | undefined)
-    ?.response?.status;
+  const status = httpStatus(userError);
   const accountMissing = status === 404;
+
+  // The Auth0 user behind this still-valid session was deleted (access
+  // tokens outlive the user), so the profile lookup 404s. Without this the
+  // spinner below would wait forever.
+  if (!tokenVerified && !profile && httpStatus(profileError) === 404)
+    return (
+      <ConnectionError
+        message="This account no longer exists. Please sign in again."
+        onLogout={logout}
+      />
+    );
+
+  // Auth0 profile failed to load for any other reason
+  if (!tokenVerified && !profile && profileError)
+    return <ConnectionError onRetry={refreshProfile} onLogout={logout} />;
 
   // User is authenticated but Auth0 token/profile have not loaded
   if (!tokenVerified && !profile) return <LogoSpinner />;
@@ -71,7 +94,7 @@ export const AuthenticatedRouter = () => {
 
   // Verified Auth0 profile loaded but db user has error
   if (userError && !accountMissing)
-    return <ConnectionError onRetry={refreshMe} />;
+    return <ConnectionError onRetry={refreshMe} onLogout={logout} />;
 
   // Verified Auth0 profile loaded but db user doesn't exist
   if (!curUser) return <CreateAccount />;
