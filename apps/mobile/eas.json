@@ -45,7 +45,8 @@
     "production": {
       "ios": {
         "appleId": "benaronow227@gmail.com",
-        "appleTeamId": "622PWJ5CNW"
+        "appleTeamId": "622PWJ5CNW",
+        "ascAppId": "6849425500"
       }
     }
   }
