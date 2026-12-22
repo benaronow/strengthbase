@@ -97,60 +97,65 @@ export const ConfirmationDialog = ({
           </View>
         </TouchableWithoutFeedback>
         <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "flex-end",
-              gap: SPACING.sm,
-              paddingHorizontal: SPACING.lg,
-              paddingTop: SPACING.md,
-              paddingBottom: SPACING.md,
-              backgroundColor: colors.secondaryContainer,
-              borderBottomLeftRadius: RADIUS.xl,
-              borderBottomRightRadius: RADIUS.xl,
-            }}
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            gap: SPACING.sm,
+            paddingHorizontal: SPACING.lg,
+            paddingTop: SPACING.md,
+            paddingBottom: SPACING.md,
+            backgroundColor: colors.secondaryContainer,
+            borderBottomLeftRadius: RADIUS.xl,
+            borderBottomRightRadius: RADIUS.xl,
+          }}
+        >
+          <Button
+            textColor={destructive ? colors.error : colors.primary}
+            onPress={onClose}
+            disabled={confirming}
           >
-            <Button
-              textColor={destructive ? colors.error : colors.primary}
-              onPress={onClose}
-              disabled={confirming}
-            >
-              Cancel
-            </Button>
-            {secondaryAction && onSecondaryAction && (
-              <Button
-                mode="contained"
-                buttonColor={
-                  secondaryActionDisabled || confirming
-                    ? SKIP_GRAY_DISABLED
-                    : SKIP_GRAY
-                }
-                textColor={
-                  secondaryActionDisabled || confirming
-                    ? colors.onSurfaceDisabled
-                    : "white"
-                }
-                loading={secondaryActionLoading}
-                onPress={
-                  confirming || secondaryActionDisabled
-                    ? undefined
-                    : onSecondaryAction
-                }
-              >
-                {secondaryAction}
-              </Button>
-            )}
+            Cancel
+          </Button>
+          {secondaryAction && onSecondaryAction && (
             <Button
               mode="contained"
-              buttonColor={destructive ? colors.error : colors.primary}
-              textColor={destructive ? colors.onError : colors.onPrimary}
-              loading={confirming && !secondaryActionLoading}
-              onPress={confirming ? undefined : onConfirm}
-              disabled={confirmationDisabled || confirming}
+              buttonColor={
+                secondaryActionDisabled || confirming
+                  ? SKIP_GRAY_DISABLED
+                  : SKIP_GRAY
+              }
+              textColor={
+                secondaryActionDisabled || confirming
+                  ? colors.onSurfaceDisabled
+                  : "white"
+              }
+              loading={secondaryActionLoading}
+              onPress={
+                confirming || secondaryActionDisabled
+                  ? undefined
+                  : onSecondaryAction
+              }
             >
-              {action ?? "Confirm"}
+              {secondaryAction}
             </Button>
-          </View>
+          )}
+          <Button
+            mode="contained"
+            buttonColor={destructive ? colors.error : colors.primary}
+            textColor={destructive ? colors.onError : colors.onPrimary}
+            theme={
+              destructive
+                ? { colors: { surfaceDisabled: colors.errorContainer } }
+                : undefined
+            }
+            loading={confirming && !secondaryActionLoading}
+            onPress={confirming ? undefined : onConfirm}
+            disabled={confirmationDisabled || confirming}
+          >
+            {action ?? "Confirm"}
+          </Button>
         </View>
+      </View>
     </TopSheet>
   );
 };
