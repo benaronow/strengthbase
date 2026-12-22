@@ -88,7 +88,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "@react-native-community/datetimepicker",
       "expo-apple-authentication",
       "expo-status-bar",
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          microphonePermission: false,
+          recordAudioAndroid: false,
+          enableBackgroundPlayback: false,
+        },
+      ],
       [
         "expo-notifications",
         {
