@@ -2,7 +2,7 @@ import { useMe, useProgramSummaries } from "@strengthbase/api-client";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Text, useTheme } from "react-native-paper";
-import { LogoSpinner } from "../../components/LogoSpinner";
+import { LogoPulse } from "../../components/LogoPulse";
 import { FONT, RADIUS, SPACING } from "../../theme";
 import { CompletedProgram } from "./CompletedProgram";
 
@@ -13,7 +13,7 @@ export const History = () => {
   const { colors } = useTheme();
   const [openIdx, setOpenIdx] = useState<number | null>(null);
 
-  if (isUserLoading || isSummariesLoading) return <LogoSpinner />;
+  if (isUserLoading || isSummariesLoading) return <LogoPulse />;
 
   const hasActiveProgram = !!curUser?.curProgram;
 

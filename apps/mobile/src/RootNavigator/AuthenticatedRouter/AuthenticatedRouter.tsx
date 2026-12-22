@@ -9,7 +9,7 @@ import { useTheme } from "react-native-paper";
 import { AvatarButton } from "./AvatarButton";
 import { ConnectionError } from "./ConnectionError";
 import { LogoutButton } from "./LogoutButton";
-import { LogoSpinner } from "../../components/LogoSpinner";
+import { LogoPulse } from "../../components/LogoPulse";
 import { HeaderTimer } from "./HeaderTimer";
 import { TimerCountdownProvider } from "./TimerCountdownProvider";
 import { TimerFinishedOverlay } from "./TimerFinishedOverlay";
@@ -85,13 +85,13 @@ export const AuthenticatedRouter = () => {
     return <ConnectionError onRetry={refreshProfile} onLogout={logout} />;
 
   // User is authenticated but Auth0 token/profile have not loaded
-  if (!tokenVerified && !profile) return <LogoSpinner />;
+  if (!tokenVerified && !profile) return <LogoPulse />;
 
   // Auth0 profile loaded but email is not verified
   if (!emailVerified) return <VerifyEmail onRefresh={refreshProfile} />;
 
   // Verified Auth0 profile loaded but db user has not loaded
-  if (userLoading && !curUser && !userError) return <LogoSpinner />;
+  if (userLoading && !curUser && !userError) return <LogoPulse />;
 
   // Verified Auth0 profile loaded but db user has error
   if (userError && !accountMissing)

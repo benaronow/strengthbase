@@ -6,7 +6,7 @@ import {
 } from "@strengthbase/api-client";
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { Program as ProgramModel } from "@strengthbase/shared";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import type { TabParamList } from "../RootNavigator/types";
 import { ProgramNavigator } from "./ProgramNavigator/ProgramNavigator";
 import { emptyProgram } from "./emptyProgram";
@@ -52,17 +52,17 @@ export const Program = () => {
     useCompletedExercises();
   const { data: sourceProgram } = useHistoricalProgram(duplicateFromId);
 
-  if (!curUser) return <LogoSpinner />;
+  if (!curUser) return <LogoPulse />;
 
   const editingActiveProgram = !!curUser.curProgram;
 
   if (editingActiveProgram && (curProgramLoading || !curProgram)) {
-    return <LogoSpinner />;
+    return <LogoPulse />;
   } else if (
     duplicateFromId &&
     (!sourceProgram || completedExercisesLoading || !completedExercises)
   ) {
-    return <LogoSpinner />;
+    return <LogoPulse />;
   }
 
   const initialRotationIdx = editingActiveProgram

@@ -102,12 +102,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-splash-screen",
         {
-          image: "./assets/logo.png",
+          image: "./assets/logo-rounded.png",
           imageWidth: 50,
           resizeMode: "contain",
           backgroundColor: "#ffffff",
           dark: {
-            image: "./assets/logo.png",
+            image: "./assets/logo-rounded.png",
             backgroundColor: "#131314",
           },
         },

@@ -5,7 +5,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import { LogoSpinner } from "../../components/LogoSpinner";
+import { LogoPulse } from "../../components/LogoPulse";
 import { useTheme } from "react-native-paper";
 import { SPACING } from "../../theme";
 import { DangerZone } from "./DangerZone/DangerZone";
@@ -16,7 +16,7 @@ export const Profile = () => {
   const { data: curUser } = useMe();
   const { colors } = useTheme();
 
-  if (!curUser) return <LogoSpinner />;
+  if (!curUser) return <LogoPulse />;
 
   return (
     <ScrollView

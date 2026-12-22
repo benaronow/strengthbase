@@ -6,7 +6,7 @@ import {
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuth0 } from "react-native-auth0";
 import { useTheme } from "react-native-paper";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import { useThemePreference } from "../providers/ThemeProvider";
 import { Welcome } from "../Welcome";
 import { AuthenticatedRouter } from "./AuthenticatedRouter";
@@ -19,7 +19,7 @@ export const RootNavigator = () => {
   const { colors } = useTheme();
   const { scheme } = useThemePreference();
 
-  if (isLoading) return <LogoSpinner />;
+  if (isLoading) return <LogoPulse />;
 
   const baseNavTheme = scheme === "dark" ? NavDarkTheme : NavLightTheme;
   const navTheme = {
