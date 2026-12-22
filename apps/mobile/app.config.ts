@@ -70,7 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       package: BUNDLE_ID,
       adaptiveIcon: {
-        backgroundColor: "#ffffff",
+        backgroundColor: "#F83BE7",
         foregroundImage: "./assets/android-icon-foreground.png",
       },
       predictiveBackGestureEnabled: false,
