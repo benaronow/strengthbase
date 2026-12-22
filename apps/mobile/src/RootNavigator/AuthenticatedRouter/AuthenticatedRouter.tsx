@@ -21,6 +21,7 @@ import { CreateAccount } from "../../onboarding/CreateAccount";
 import { TabNavigator } from "../TabNavigator";
 import type { RootStackParamList } from "../types";
 import { ProgressViewToggle } from "./ProgressViewToggle";
+import { useDeletingAccount } from "./useDeleteAccount";
 import { useLogout } from "./useLogout";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -46,6 +47,7 @@ export const AuthenticatedRouter = () => {
   const { scheme } = useThemePreference();
 
   const logout = useLogout();
+  const deletingAccount = useDeletingAccount();
 
   const tokenVerified = user?.email_verified === true;
   const {
@@ -67,6 +69,9 @@ export const AuthenticatedRouter = () => {
 
   const status = httpStatus(userError);
   const accountMissing = status === 404;
+
+  // The account was just deleted and the session is being cleared.
+  if (deletingAccount && !curUser) return <LogoPulse />;
 
   // The Auth0 user behind this still-valid session was deleted (access
   // tokens outlive the user), so the profile lookup 404s. Without this the

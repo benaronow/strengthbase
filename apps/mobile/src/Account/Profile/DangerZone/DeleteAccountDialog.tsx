@@ -1,9 +1,9 @@
-import { useDeleteMe, useMe } from "@strengthbase/api-client";
+import { useMe } from "@strengthbase/api-client";
 import { useState } from "react";
 import { View } from "react-native";
-import { useAuth0 } from "react-native-auth0";
 import { Text, useTheme } from "react-native-paper";
 import { ConfirmationDialog } from "../../../components/ConfirmationDialog";
+import { useDeleteAccount } from "../../../RootNavigator/AuthenticatedRouter/useDeleteAccount";
 import { FONT, SPACING } from "../../../theme";
 
 interface Props {
@@ -12,9 +12,8 @@ interface Props {
 }
 
 export const DeleteAccountDialog = ({ open, onClose }: Props) => {
-  const { clearSession } = useAuth0();
   const { data: curUser } = useMe();
-  const { send: triggerDeleteMe, isLoading: deleting } = useDeleteMe();
+  const { deleteAccount, deleting } = useDeleteAccount();
   const [error, setError] = useState("");
   const { colors } = useTheme();
 
@@ -25,8 +24,7 @@ export const DeleteAccountDialog = ({ open, onClose }: Props) => {
     }
     setError("");
     try {
-      await triggerDeleteMe();
-      await clearSession();
+      await deleteAccount();
     } catch {
       setError("Failed to delete account.");
     }
