@@ -5,7 +5,7 @@ import {
 import { RouteProp, useRoute } from "@react-navigation/native";
 import { View } from "react-native";
 import { Text, useTheme } from "react-native-paper";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import type { ProgressStackParamList } from "../RootNavigator/types";
 import { FONT, SPACING } from "../theme";
 import { ProgramView } from "./ProgramView";
@@ -26,7 +26,7 @@ export const ProgramDetail = () => {
       {isLoading ? (
         <>
           <ProgressTitle title={summaryName ?? "Program"} reserveButtons={2} />
-          <LogoSpinner />
+          <LogoPulse />
           <ProgressActions
             showBack
             save={{ saving: false, onPress: () => {}, disabled: true }}

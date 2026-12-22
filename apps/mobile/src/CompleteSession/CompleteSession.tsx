@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { View } from "react-native";
 import { TouchableRipple, useTheme } from "react-native-paper";
 import { RADIUS } from "../theme";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import type { RootStackParamList } from "../RootNavigator/types";
 import { useThemePreference } from "../providers/ThemeProvider";
 import { CompleteSessionFAB } from "./CompleteSessionFAB/CompleteSessionFAB";
@@ -59,14 +59,14 @@ export const CompleteSession = () => {
       navigation.navigate("Tabs", { screen: "Dashboard" }, { pop: true });
   }, [isLoading, exercises, navigation]);
 
-  if (isLoading || !exercises.length) return <LogoSpinner />;
+  if (isLoading || !exercises.length) return <LogoPulse />;
 
   const clampedPageIdx = Math.min(pageIdx, exercises.length - 1);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {isFinishing ? (
-        <LogoSpinner />
+        <LogoPulse />
       ) : (
         <>
           <ExercisePager pageIdx={clampedPageIdx} onPageChange={setPageIdx} />

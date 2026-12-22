@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import { floatingTabBarClearance } from "../RootNavigator/TabNavigator/FloatingTabBar";
 import type { ProgressStackNav } from "../RootNavigator/types";
 import { FONT, RADIUS, SPACING } from "../theme";
@@ -36,7 +36,7 @@ export const ProgramList = () => {
       {isLoading ? (
         <>
           <ProgressTitle title="All Programs" />
-          <LogoSpinner />
+          <LogoPulse />
         </>
       ) : (
         <ScrollView

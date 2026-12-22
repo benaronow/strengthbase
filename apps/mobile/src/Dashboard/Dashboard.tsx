@@ -2,7 +2,7 @@ import { useProgram, useMe } from "@strengthbase/api-client";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "react-native-paper";
-import { LogoSpinner } from "../components/LogoSpinner";
+import { LogoPulse } from "../components/LogoPulse";
 import { floatingTabBarClearance } from "../RootNavigator/TabNavigator/FloatingTabBar";
 import { SPACING } from "../theme";
 import { NoProgramPlaceholder } from "./NoProgramPlaceholder";
@@ -15,7 +15,7 @@ export const Dashboard = () => {
   const { data: curProgram, isLoading: curProgramLoading } = useProgram();
 
   if (!curUser || curProgramLoading || (curUser.curProgram && !curProgram))
-    return <LogoSpinner />;
+    return <LogoPulse />;
 
   return (
     <View

@@ -15,14 +15,10 @@ export const LogoSpinner = ({
   transparent = false,
 }: { inline?: boolean; transparent?: boolean } = {}) => {
   const spin = useRef(new Animated.Value(0)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
   const { colors } = useTheme();
 
   useEffect(() => {
-    if (env.e2e) {
-      opacity.setValue(1);
-      return;
-    }
+    if (env.e2e) return;
     const loop = Animated.loop(
       Animated.timing(spin, {
         toValue: 1,
@@ -32,13 +28,8 @@ export const LogoSpinner = ({
       }),
     );
     loop.start();
-    Animated.timing(opacity, {
-      toValue: 1,
-      duration: 800,
-      useNativeDriver: true,
-    }).start();
     return () => loop.stop();
-  }, [spin, opacity]);
+  }, [spin]);
 
   const rotate = spin.interpolate({
     inputRange: [0, 1],
@@ -67,7 +58,6 @@ export const LogoSpinner = ({
       <Animated.View
         style={{
           transform: [{ translateY: offsetY }],
-          opacity,
           width: RING_SIZE,
           height: RING_SIZE,
           alignItems: "center",
