@@ -310,7 +310,7 @@ export const SelectSheet = ({
                     onPress={isUnavailable ? undefined : handleAddCustom}
                     disabled={isUnavailable}
                   />
-                ) : null
+                ) : undefined
               }
             />
           </Sheet>

@@ -1,7 +1,14 @@
-import MaskedView from "@react-native-masked-view/masked-view";
+import MaskedViewBase from "@react-native-masked-view/masked-view";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
-import { StyleSheet } from "react-native";
+import type { ComponentType, ReactElement } from "react";
+import { StyleSheet, type ViewProps } from "react-native";
+
+// masked-view's bundled types extend React Native's NativeMethods, which RN
+// 0.87 removed, so they no longer type-check. Same component, typed here.
+const MaskedView = MaskedViewBase as unknown as ComponentType<
+  ViewProps & { maskElement: ReactElement }
+>;
 
 interface Props {
   // Total height of the blur, including the fade-in at its top edge. Size it

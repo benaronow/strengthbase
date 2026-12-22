@@ -4,6 +4,7 @@ import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
+  type ScrollViewInstance,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -19,7 +20,7 @@ export const ExercisePager = ({ pageIdx, onPageChange }: Props) => {
   const { data: timerEndData } = useTimerEnd();
   const timerRunning = !!timerEndData?.timerEnd;
   const { width } = useWindowDimensions();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const isFirstSync = useRef(true);
   const initialOffset = useRef({ x: pageIdx * width, y: 0 }).current;
   const [swipeEnabled, setSwipeEnabled] = useState(true);

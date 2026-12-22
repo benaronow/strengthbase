@@ -3,10 +3,10 @@ import { Animated, View } from "react-native";
 import { HelperText, useTheme } from "react-native-paper";
 import { INPUT_HEIGHT, RADIUS, SPACING } from "../../../theme";
 import { IconButton } from "react-native-paper";
-import { TextInput as RNTextInput } from "react-native";
+import type { TextInputInstance } from "react-native";
 
 interface InputHandlers {
-  inputRef: React.RefObject<RNTextInput | null>;
+  inputRef: React.RefObject<TextInputInstance | null>;
   onFocus: () => void;
   onBlur: () => void;
 }
@@ -64,7 +64,7 @@ export const ProfileInputContainer = ({
     }
   }, [fieldSelected, opacity, width]);
 
-  const inputRef = useRef<RNTextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
     if (!isSaving && !error) {
@@ -94,7 +94,6 @@ export const ProfileInputContainer = ({
   return (
     <View style={{ width: "100%", gap: SPACING.xs, alignItems: "flex-start" }}>
       <View
-        ref={inputRef}
         style={{
           flexDirection: "row",
           width: "100%",

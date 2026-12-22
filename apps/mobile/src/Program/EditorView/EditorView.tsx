@@ -4,6 +4,7 @@ import { EditRotation } from "./EditRotation/EditRotation";
 import {
   Keyboard,
   ScrollView,
+  type ScrollViewInstance,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
@@ -19,7 +20,7 @@ export const EditorView = ({ mode }: { mode: "rotation" | "session" }) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
     if (mode !== "rotation") return;

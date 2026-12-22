@@ -6,7 +6,7 @@ import {
 } from "@strengthbase/shared";
 import { useProgram } from "@strengthbase/api-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, type ScrollViewInstance, View } from "react-native";
 import { Text, TouchableRipple, useTheme } from "react-native-paper";
 import { FONT, RADIUS, SPACING } from "../../../theme";
 import { computeProgress } from "./computeProgress";
@@ -106,7 +106,7 @@ export const SetList = ({ exercise, isCurrentExercise, onEditSet }: Props) => {
     [exercise, intraProgramPrevious],
   );
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const scrollY = useRef(0);
   const [viewportH, setViewportH] = useState(0);
   const focusIdx = nextChipPos >= 0 ? nextChipPos : chips.length;
