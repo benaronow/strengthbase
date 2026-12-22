@@ -8,7 +8,13 @@ import { ApiClientProvider } from "./ApiClientProvider";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export const AppProviders = ({ children }: PropsWithChildren) => (
-  <Auth0Provider domain={env.auth0Domain} clientId={env.auth0ClientId}>
+  // react-native-auth0 v6 turned DPoP off by default (v5 had it on). Keep it
+  // on so sessions saved by earlier versions, which are DPoP-bound, still load.
+  <Auth0Provider
+    domain={env.auth0Domain}
+    clientId={env.auth0ClientId}
+    useDPoP
+  >
     <SWRConfig
       value={{
         revalidateOnFocus: false,

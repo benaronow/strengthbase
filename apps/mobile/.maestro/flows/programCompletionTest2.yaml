@@ -295,9 +295,9 @@ onFlowComplete:
 - tapOn: "View programs"
 - extendedWaitUntil:
     visible:
-      text: "E2E Warmup Program"
+      text: ".*E2E Warmup Program.*"
     timeout: 5000
-- tapOn: "E2E Warmup Program"
+- tapOn: ".*E2E Warmup Program.*"
 # Accordion headers coalesce into one "Title, Subtitle" label on iOS, so they
 # are matched with .* wrappers.
 - extendedWaitUntil:

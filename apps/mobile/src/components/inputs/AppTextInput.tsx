@@ -47,7 +47,7 @@ export const AppTextInput = ({
                 return (
                   <View style={{ flexGrow: 1, justifyContent: "center" }}>
                     <NativeTextInput
-                      {...props}
+                      {...(props as ComponentProps<typeof NativeTextInput>)}
                       style={[
                         props.style,
                         truncating ? { color: "transparent" } : null,
