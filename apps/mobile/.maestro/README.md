@@ -277,7 +277,8 @@ Also covers the duplicate-name rename error and list-only option deletion.
 - **Coalesced labels**: any `Pressable`/button container merges its child text
   into ONE label joined by ", " and ending with icon glyphs — set chips
   ("Warmup, 45lbs, ✕, 10 reps"), AccordionRows ("Rotation 1, 2/2 sessions
-  completed, 󰅀"), ProgramView exercise rows ("BB Bench, Barbell, 󰅀"). Match
+  completed, 󰅀"), ProgramView exercise rows ("BB Bench, Barbell, 󰅀"), program
+  list rows ("E2E Warmup Program, 12/21/26 - 12/21/26, 󰅂"). Match
   with `.*value.*`, or `"Title, Subtitle, .*"` when exactness matters (e.g.
   distinguishing "Dumbbell" from "Dumbbells").
 - **Header back button**: `headerBackButtonDisplayMode: "minimal"` labels the
